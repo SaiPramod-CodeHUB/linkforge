@@ -1,0 +1,3 @@
+- choice: Ask before specifying
+  because: each answer changes what gets built, and the limit affects real users
+  insteadOf: guessing a common limit and presenting it as a requirement

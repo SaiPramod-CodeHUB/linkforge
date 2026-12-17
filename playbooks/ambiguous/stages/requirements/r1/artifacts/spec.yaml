@@ -1,0 +1,51 @@
+title: Abuse protection for link creation
+kind: brownfield
+problem: >-
+  "Abuse" can mean two different things: one client flooding the service with links, or links that
+  point at dangerous places. Each needs a different answer, and limits that are too strict would
+  hurt normal users.
+outOfScope:
+  - Lists of known phishing sites. That needs an outside service and a decision about privacy.
+  - Blocking links that already exist.
+  - A limit shared between instances.
+assumptions:
+  - Clients are told apart by network address, because the service has no accounts.
+questions:
+  - id: Q1
+    question: Which abuse should stop?
+    whyItMatters: Flooding needs a rate limit. Dangerous targets need rules about destinations.
+    options: [flooding, dangerous targets, both]
+    recommended: both
+    answer: "@@answer.Q1:@@"
+  - id: Q2
+    question: How many links may one client create per minute?
+    whyItMatters: Too low blocks real campaigns. Too high does not stop a script.
+    options: ["10", "30", "100"]
+    recommended: "30"
+    answer: "@@answer.Q2:@@"
+  - id: Q3
+    question: What counts as one client?
+    whyItMatters: Offices share one address, so a limit by address can hit several people at once.
+    options: [client address, API key]
+    recommended: client address
+    answer: "@@answer.Q3:@@"
+  - id: Q4
+    question: Should following links be limited too?
+    whyItMatters: A limit on redirects would break links exactly when they are popular.
+    options: ["no", "yes"]
+    recommended: "no"
+    answer: "@@answer.Q4:@@"
+parameters:
+  createLimitPerMinute: "@@answer.Q2:0@@"
+acceptanceCriteria:
+  - { id: AM-1, text: "A client over the limit gets 429 with a Retry-After header." }
+  - { id: AM-2, text: "The allowance refills steadily, not all at once each minute." }
+  - { id: AM-3, text: "Clients have separate allowances, and redirects are never limited." }
+  - { id: AM-4, text: "Private, local and disguised addresses, and URLs with a password in them, are refused." }
+  - { id: AM-5, text: "Public destinations are still accepted." }
+  - { id: AM-6, text: "The service ships with the approved limit of @@answer.Q2:(open)@@ links a minute." }
+risks:
+  - { risk: "People behind one office address share an allowance.", mitigation: "The limit is a setting, and 429 says when to retry." }
+  - { risk: "Behind a proxy every visitor has the proxy's address.", mitigation: "The README explains the setting that the proxy needs." }
+  - { risk: "A public name can still point to a private address.", mitigation: "The service never opens targets itself, so only the visitor's own network is involved." }
+impactSeeds: [UrlRules]

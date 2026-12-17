@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the orchestrator, building it the first time.
+set -e
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -z "$LINKFORGE_MVN" ]; then
+    LINKFORGE_MVN="$here/mvnw"
+fi
+export LINKFORGE_MVN
+jar="$here/orchestrator/target/linkforge.jar"
+if [ ! -f "$jar" ] || [ -n "$(find "$here/orchestrator/src/main" "$here/orchestrator/pom.xml" -newer "$jar" | head -n 1)" ]; then
+    echo "building the orchestrator..." >&2
+    "$LINKFORGE_MVN" -B -q -f "$here/orchestrator/pom.xml" package -DskipTests >&2
+fi
+LINKFORGE_HOME="${LINKFORGE_HOME:-$here}" exec java -jar "$jar" "$@"

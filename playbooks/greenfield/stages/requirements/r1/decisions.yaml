@@ -1,0 +1,3 @@
+- choice: Analytics may be slightly behind
+  because: the request says analytics must never slow a redirect
+  insteadOf: writing each click before answering

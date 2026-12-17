@@ -1,0 +1,3 @@
+- choice: The cache and the API change run in parallel
+  because: both need only the new Link type, and T4 joins them
+  insteadOf: one large task that is hard to review and to roll back

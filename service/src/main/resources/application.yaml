@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: shortener-service
+  datasource:
+    url: ${SHORTENER_DB_URL:jdbc:h2:file:./data/shortener}
+    username: ${SHORTENER_DB_USER:sa}
+    password: ${SHORTENER_DB_PASSWORD:}
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+shortener:
+  base-url: ${SHORTENER_BASE_URL:http://localhost:8080}
+  code-length: 7
+  click-queue-capacity: 10000
+  abuse:
+    create-limit-per-minute: 10

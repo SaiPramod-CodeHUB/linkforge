@@ -1,0 +1,14 @@
+tasks:
+  - id: T1
+    title: Limit link creation per client
+    paths: ["src/main/java/dev/linkforge/shortener/abuse/**", src/main/resources/application.yaml]
+    criteria: [AM-1, AM-2, AM-3, AM-6]
+    parameters: { createLimitPerMinute: "@@createLimitPerMinute@@" }
+    instructions: Token bucket behind a servlet filter, with a bounded number of tracked clients.
+  - id: T2
+    title: Refuse internal and disguised targets
+    paths:
+      - src/main/java/dev/linkforge/shortener/link/UrlRules.java
+      - src/main/java/dev/linkforge/shortener/link/PublicHosts.java
+    criteria: [AM-4, AM-5]
+    instructions: Decide from the name only. Cover IPv6, mapped IPv4 and number formats.

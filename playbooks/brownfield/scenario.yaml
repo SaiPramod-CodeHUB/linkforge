@@ -1,0 +1,4 @@
+title: add expiring links and a redirect cache to the running service
+base: greenfield
+people:
+  - { at: requirements, note: 410 for expired links is agreed with the campaign team }

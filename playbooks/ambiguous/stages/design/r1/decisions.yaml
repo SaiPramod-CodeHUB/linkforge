@@ -1,0 +1,6 @@
+- choice: Token bucket
+  because: a fixed window lets a client send twice the limit around the minute change
+  insteadOf: a counter per minute
+- choice: No DNS lookup when checking a target
+  because: the answer can change after the check, and the service never opens the target
+  insteadOf: resolving each host on create

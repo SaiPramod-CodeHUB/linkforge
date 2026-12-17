@@ -1,0 +1,3 @@
+- choice: T2, T3 and T4 run in parallel after T1
+  because: they share only the LinkVisited event and the schema, which T1 delivers
+  insteadOf: building analytics after the API

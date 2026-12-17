@@ -1,0 +1,26 @@
+tasks:
+  - id: T1
+    title: Project, schema and shared contract
+    paths: [pom.xml, .gitignore, "src/main/resources/**", src/main/java/dev/linkforge/shortener/*.java]
+    criteria: [GF-8]
+    instructions: >-
+      Spring Boot project, configuration, links and clicks tables, and the LinkVisited event that
+      keeps the other packages apart.
+  - id: T2
+    title: Create links and redirect
+    needs: [T1]
+    paths: ["src/main/java/dev/linkforge/shortener/link/**", "src/main/java/dev/linkforge/shortener/api/**"]
+    criteria: [GF-1, GF-2, GF-3, GF-4]
+    instructions: URL rules, code generation with bounded retries, and the HTTP API from the contract.
+  - id: T3
+    title: Record and report clicks
+    needs: [T1, T2]
+    paths: ["src/main/java/dev/linkforge/shortener/analytics/**"]
+    criteria: [GF-5, GF-6]
+    instructions: Listen for LinkVisited, queue, write in batches, count losses, flush on shutdown.
+  - id: T4
+    title: Request id and security headers
+    needs: [T1]
+    paths: ["src/main/java/dev/linkforge/shortener/web/**"]
+    criteria: [GF-7]
+    instructions: Accept a caller's request id only when it is safe to write to logs.

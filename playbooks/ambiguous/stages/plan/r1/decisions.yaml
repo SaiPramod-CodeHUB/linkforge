@@ -1,0 +1,3 @@
+- choice: Two independent tasks
+  because: the limit and the destination rules share no files, so a change to one leaves the other alone
+  insteadOf: one abuse task

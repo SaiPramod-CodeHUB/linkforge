@@ -1,0 +1,12 @@
+- choice: 302 with no-store
+  because: browsers keep 301 answers, so later clicks would never reach the service
+  insteadOf: 301 Moved Permanently
+- choice: Random codes, with the primary key settling collisions
+  because: sequence numbers let anyone list all links
+  insteadOf: base62 of a counter
+- choice: An in-memory queue for clicks
+  because: losing a few clicks in a crash is acceptable here and it needs no extra system
+  insteadOf: a message broker
+- choice: H2 file database behind a repository class
+  because: the prototype runs with no setup, and only the repositories know about SQL
+  insteadOf: PostgreSQL from day one

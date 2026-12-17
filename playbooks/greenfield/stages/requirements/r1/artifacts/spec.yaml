@@ -1,0 +1,28 @@
+title: URL shortener, first release
+kind: greenfield
+problem: >-
+  People share long URLs that break in messages and cannot be measured. They need short links that
+  always redirect quickly, and the owner needs to know how often each one is used.
+outOfScope:
+  - User accounts and link ownership. Anyone who can reach the API can create links and read statistics.
+  - Custom codes, editing and deleting links.
+  - Running more than one instance.
+assumptions:
+  - The API is reached through a company gateway that handles authentication and TLS.
+  - Click totals may lag by a moment, because redirects matter more than exact live counts.
+questions: []
+parameters: {}
+acceptanceCriteria:
+  - { id: GF-1, text: "Creating a link returns 201, a 7 character code and the full short URL." }
+  - { id: GF-2, text: "A short URL answers 302 to the target and is never cached. An unknown code answers 404." }
+  - { id: GF-3, text: "Only http and https URLs with a host, up to 2048 characters, that do not point back here are accepted." }
+  - { id: GF-4, text: "If a generated code is taken, a new one is tried, up to 5 times." }
+  - { id: GF-5, text: "Statistics show total clicks, clicks by day and top referrer hosts, without personal data." }
+  - { id: GF-6, text: "Clicks are recorded in the background. Overload drops clicks and counts the loss. Shutdown flushes the queue." }
+  - { id: GF-7, text: "Liveness and readiness are reported, and each response carries a request id." }
+  - { id: GF-8, text: "The running API exposes exactly the operations in the approved OpenAPI file." }
+risks:
+  - { risk: "Clicks can be lost in a crash.", mitigation: "The queue is bounded and every known loss is counted in shortener.clicks.dropped." }
+  - { risk: "Guessable codes would expose other people's links.", mitigation: "Codes come from SecureRandom, 62^7 values." }
+  - { risk: "The shortener can hide harmful destinations.", mitigation: "Scheme and host rules now. Abuse protection is a later change." }
+impactSeeds: []

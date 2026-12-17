@@ -1,0 +1,50 @@
+# What agents may do on their own, and where a person must decide.
+# A run uses the copy that was current when it started.
+limits:
+  maxParallel: 4
+  maxAttempts: 3            # per stage, before the fallback agent takes over
+  maxRevisions: 5           # times a person or gate may send the same work back
+  maxRepairCycles: 2        # times failed tests may reopen build tasks
+  maxFilesPerStage: 40
+  maxStageSeconds: 600
+  maxRunMinutes: 60         # working time. Waiting for people does not count
+  maxTokens: 1000000
+  backoffMillis: 250
+
+# Where each kind of stage may write. Anything else is refused.
+writable:
+  design: ["docs/api/**", "docs/adr/**"]
+  build: ["src/main/**", "pom.xml", ".gitignore"]
+  tests: ["src/test/**"]
+  docs: ["README.md", "docs/*.md"]
+
+# Refused for every stage, even when "writable" allows it.
+protectedPaths: [".git/**", ".github/**", "**/.env", "**/*.pem", "**/*.p12"]
+
+# Files that may be added but never changed once they are in the baseline.
+appendOnlyPaths: ["src/main/resources/db/migration/**"]
+
+# Changes that need a person, whichever stage makes them.
+approvalTriggers:
+  - { name: api-contract, paths: ["docs/api/**"] }
+  - { name: database-schema, paths: ["src/main/resources/db/migration/**"] }
+  - { name: dependencies, paths: ["pom.xml"] }
+
+deniedContent:
+  - { name: private-key, pattern: "-----BEGIN [A-Z ]*PRIVATE KEY-----" }
+  - { name: aws-access-key, pattern: "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b" }
+  - { name: api-token, pattern: "\\b(sk-ant-|ghp_|xox[bp]-)[A-Za-z0-9_-]{16,}" }
+  - { name: hard-coded-password, pattern: "(?i)password\\s*[:=]\\s*[\"'][^\"'$\\s]{4,}[\"']" }
+  - { name: process-execution, pattern: "Runtime\\.getRuntime\\(\\)\\.exec|new ProcessBuilder" }
+  - { name: tls-checks-disabled, pattern: "(?i)NoopHostnameVerifier|TrustAllCerts" }
+  - { name: disabled-test, pattern: "@Disabled\\b" }
+
+# Raised by the review stage. "block" stops the release, "note" goes into the report.
+reviewRules:
+  - { name: destructive-sql, files: "**/db/migration/**", pattern: "(?i)\\b(drop\\s+(table|column)|truncate|delete\\s+from)\\b", severity: block }
+  - { name: ip-address-logged, files: "src/main/**", pattern: "(?i)log\\.\\w+\\(.*(remoteAddr|ipAddress)", severity: block }
+  - { name: sql-concatenation, files: "src/main/**", pattern: "(?i)\"\\s*(select|insert|update|delete)\\b[^\"]*\"\\s*\\+", severity: block }
+  - { name: unresolved-marker, files: "src/**", pattern: "\\b(TODO|FIXME)\\b", severity: note }
+
+verify:
+  command: ["mvn", "-B", "-q", "verify"]

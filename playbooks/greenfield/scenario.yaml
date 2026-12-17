@@ -1,0 +1,8 @@
+title: build the service from nothing
+people:
+  - { at: requirements, note: scope is right for a first release }
+  - { at: design, note: contract agreed }
+  - at: plan
+    reject: >-
+      T3 does not need T2. Analytics only needs the LinkVisited event from T1, so it can be built
+      at the same time as the link API. Remove that dependency.

@@ -1,0 +1,6 @@
+- choice: A small LinkedHashMap cache
+  because: links are immutable, so size is the only limit needed and no dependency is added
+  insteadOf: Redis or Caffeine
+- choice: Check expiry on read
+  because: it is exact to the moment and needs no background job
+  insteadOf: a scheduled job that deletes expired links

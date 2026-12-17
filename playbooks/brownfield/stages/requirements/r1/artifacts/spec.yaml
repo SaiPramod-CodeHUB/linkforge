@@ -1,0 +1,25 @@
+title: Expiring links and a redirect cache
+kind: brownfield
+problem: >-
+  Campaign links keep working after the campaign ends, and every redirect costs a database read.
+  The two changes meet in the redirect path: a cached link can expire while it is in the cache.
+outOfScope:
+  - Changing the expiry of an existing link.
+  - Deleting expired links. Their codes stay reserved so an old URL can never lead somewhere new.
+  - A cache shared between instances.
+assumptions:
+  - Links never change after creation, so cache entries need no invalidation other than expiry.
+  - A year is long enough for any campaign.
+questions: []
+parameters: {}
+acceptanceCriteria:
+  - { id: BF-1, text: "expiresAt is optional on create and returned on read. Without it nothing changes for a client." }
+  - { id: BF-2, text: "An expiry in the past or more than 365 days away is refused with 422." }
+  - { id: BF-3, text: "From the moment of expiry a link answers 410, even if it was served from the cache just before." }
+  - { id: BF-4, text: "Links created before the upgrade never expire." }
+  - { id: BF-5, text: "Repeated redirects read the database once. The cache is bounded and does not store unknown codes." }
+  - { id: BF-6, text: "Statistics stay available after a link has expired." }
+risks:
+  - { risk: "The cache could keep an expired link alive.", mitigation: "BF-3 tests a link that was cached one second before it expired." }
+  - { risk: "The schema change could break a rollback to the old version.", mitigation: "The new column is nullable and the old code never reads it." }
+impactSeeds: [Link, LinkResolver, CreateLinkRequest, RejectedUrlException]

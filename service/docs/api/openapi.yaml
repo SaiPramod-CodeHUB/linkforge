@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: Shortener service
+  version: 1.2.0
+paths:
+  /api/v1/links:
+    post:
+      summary: Create a short link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateLink' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Link' }
+        '400': { description: The body is not valid JSON }
+        '422': { description: The URL or the expiry is not acceptable. The detail field says why }
+        '429':
+          description: More than 10 links a minute from one client
+          headers:
+            Retry-After: { schema: { type: integer }, description: Seconds to wait }
+  /api/v1/links/{code}:
+    get:
+      summary: Read a link without following it
+      parameters: [{ $ref: '#/components/parameters/Code' }]
+      responses:
+        '200':
+          description: The link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Link' }
+        '404': { description: No link has this code }
+        '410': { description: The link has expired }
+  /api/v1/links/{code}/stats:
+    get:
+      summary: Click statistics
+      description: Eventually consistent. Clicks are written in the background.
+      parameters: [{ $ref: '#/components/parameters/Code' }]
+      responses:
+        '200':
+          description: Totals, the last 30 active days and the top 10 referrer hosts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '404': { description: No link has this code }
+  /{code}:
+    get:
+      summary: Follow a short link
+      parameters: [{ $ref: '#/components/parameters/Code' }]
+      responses:
+        '302': { description: Redirect to the target URL. Never cacheable }
+        '404': { description: No link has this code }
+        '410': { description: The link has expired }
+components:
+  parameters:
+    Code:
+      name: code
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[0-9A-Za-z]{6,16}$' }
+  schemas:
+    CreateLink:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+        expiresAt:
+          type: string
+          format: date-time
+          description: Optional. In the future and at most 365 days away
+    Link:
+      type: object
+      properties:
+        code: { type: string }
+        shortUrl: { type: string, format: uri }
+        targetUrl: { type: string, format: uri }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: [string, 'null'], format: date-time }
+    Stats:
+      type: object
+      properties:
+        code: { type: string }
+        totalClicks: { type: integer, format: int64 }
+        lastClickAt: { type: [string, 'null'], format: date-time }
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              day: { type: string, format: date }
+              clicks: { type: integer }
+        topReferrers:
+          type: array
+          items:
+            type: object
+            properties:
+              host: { type: string }
+              clicks: { type: integer }

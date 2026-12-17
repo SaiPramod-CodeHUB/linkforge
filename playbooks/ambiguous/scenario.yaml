@@ -1,0 +1,9 @@
+title: turn "make the abuse stop" into something that can be built, then change the answer late
+base: brownfield
+people:
+  - { at: requirements, answer: { Q1: both, Q2: "30", Q3: client address, Q4: "no" } }
+  - { at: requirements, note: these are the answers we gave }
+  - { at: design, note: "" }
+  - { at: plan, note: "" }
+  - { at: release, answer: { Q2: "10" } }
+  - { at: requirements, note: security wants the stricter limit }

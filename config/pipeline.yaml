@@ -1,0 +1,106 @@
+# The SDLC as an explicit dependency graph. Order comes only from "needs".
+# "build" is a template: the approved plan replaces it with one stage per task.
+#
+# inputs decide when a finished stage is out of date. If none of its inputs changed, it is kept.
+# approval: always | on-trigger (see policy.yaml) | never
+stages:
+  - id: requirements
+    worker: agent
+    needs: []
+    inputs: [request, answers]
+    outputs: [spec]
+    entry: [inputs-present]
+    exit: [outputs-present, spec-complete]
+    approval: always
+
+  - id: impact
+    worker: impact
+    needs: [requirements]
+    inputs: [spec, baseline]
+    outputs: [impact]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, impact-resolved]
+    approval: never
+
+  - id: design
+    worker: agent
+    needs: [impact]
+    inputs: [spec, impact]
+    outputs: [design]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, policy]
+    approval: on-trigger
+
+  - id: plan
+    worker: agent
+    needs: [design]
+    inputs: [spec, impact, design]
+    outputs: [plan]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, plan-valid]
+    approval: always
+
+  - id: build
+    template: true
+    worker: agent
+    needs: [plan]
+    inputs: [task, base-files]
+    outputs: []
+    entry: [inputs-present, upstream-approved]
+    exit: [policy, task-scope]
+    approval: on-trigger
+
+  - id: tests
+    worker: agent
+    needs: [plan]
+    inputs: [spec, design]
+    outputs: []
+    entry: [inputs-present, upstream-approved]
+    exit: [policy, criteria-covered, no-test-removal]
+    approval: on-trigger
+
+  - id: docs
+    worker: agent
+    needs: [plan]
+    inputs: [spec, design]
+    outputs: []
+    entry: [inputs-present, upstream-approved]
+    exit: [policy]
+    approval: on-trigger
+
+  - id: verify
+    worker: verify
+    needs: [build, tests]
+    inputs: [source-tree]
+    outputs: [verification]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, tests-pass]
+    approval: never
+    repair: true          # a failure goes back to the task that caused it
+
+  - id: review
+    worker: review
+    needs: [build, tests, docs]
+    inputs: [tree]
+    outputs: [review]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, review-clean]
+    approval: never
+
+  - id: readiness
+    worker: readiness
+    needs: [verify, review]
+    inputs: [spec, verification, review, tree]
+    outputs: [traceability]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, traceable]
+    approval: never
+
+  - id: release
+    worker: release
+    needs: [readiness]
+    inputs: [spec, traceability, tree]
+    outputs: [release-notes]
+    entry: [inputs-present, upstream-approved]
+    exit: [outputs-present, audit-intact]
+    approval: always
